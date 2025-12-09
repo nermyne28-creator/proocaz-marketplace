@@ -970,201 +970,221 @@ async function handleGetUnreadCount(request) {
 // ===== MAIN ROUTER =====
 
 export async function GET(request, { params }) {
-  const path = params?.path?.join('/') || '';
+  try {
+    const path = params?.path?.join('/') || '';
 
-  // Root endpoint
-  if (!path) {
-    return NextResponse.json({ message: 'OccaSync API - Marketplace B2B d\'occasion' });
-  }
+    // Root endpoint
+    if (!path) {
+      return NextResponse.json({ message: 'OccaSync API - Marketplace B2B d\'occasion' });
+    }
 
-  // Auth routes
-  if (path === 'auth/me') {
-    return handleGetMe(request);
-  }
+    // Auth routes
+    if (path === 'auth/me') {
+      return await handleGetMe(request);
+    }
 
-  // Listings routes
-  if (path === 'listings') {
-    return handleGetListings(request);
-  }
-  if (path.startsWith('listings/')) {
-    const id = path.split('/')[1];
-    return handleGetListing(request, id);
-  }
+    // Listings routes
+    if (path === 'listings') {
+      return await handleGetListings(request);
+    }
+    if (path.startsWith('listings/')) {
+      const id = path.split('/')[1];
+      return await handleGetListing(request, id);
+    }
 
-  // Messages routes
-  if (path === 'messages') {
-    return handleGetMessages(request);
-  }
-  if (path === 'conversations') {
-    return handleGetConversations(request);
-  }
+    // Messages routes
+    if (path === 'messages') {
+      return await handleGetMessages(request);
+    }
+    if (path === 'conversations') {
+      return await handleGetConversations(request);
+    }
 
-  // Transactions routes
-  if (path === 'transactions') {
-    return handleGetTransactions(request);
-  }
+    // Transactions routes
+    if (path === 'transactions') {
+      return await handleGetTransactions(request);
+    }
 
-  // Admin routes
-  if (path === 'admin/users') {
-    return handleGetAllUsers(request);
-  }
-  if (path === 'admin/listings') {
-    return handleGetAllListings(request);
-  }
-  if (path === 'admin/transactions') {
-    return handleGetAllTransactions(request);
-  }
+    // Admin routes
+    if (path === 'admin/users') {
+      return await handleGetAllUsers(request);
+    }
+    if (path === 'admin/listings') {
+      return await handleGetAllListings(request);
+    }
+    if (path === 'admin/transactions') {
+      return await handleGetAllTransactions(request);
+    }
 
-  // Messages helper routes
-  if (path === 'messages/unread-count') {
-    return handleGetUnreadCount(request);
-  }
+    // Messages helper routes
+    if (path === 'messages/unread-count') {
+      return await handleGetUnreadCount(request);
+    }
 
-  // Invoice routes
-  if (path.startsWith('invoices/')) {
-    const transactionId = path.split('/')[1];
-    return handleGenerateInvoice(request, transactionId);
-  }
+    // Invoice routes
+    if (path.startsWith('invoices/')) {
+      const transactionId = path.split('/')[1];
+      return await handleGenerateInvoice(request, transactionId);
+    }
 
-  return errorResponse('Route non trouvée', 404);
+    return errorResponse('Route non trouvée', 404);
+  } catch (error) {
+    console.error('API GET Error:', error);
+    return errorResponse('Erreur serveur interne', 500);
+  }
 }
 
 export async function POST(request, { params }) {
-  const path = params?.path?.join('/') || '';
+  try {
+    const path = params?.path?.join('/') || '';
 
-  // Auth routes
-  if (path === 'auth/register') {
-    return handleRegister(request);
-  }
-  if (path === 'auth/login') {
-    return handleLogin(request);
-  }
-  if (path === 'auth/verify-email') {
-    return handleVerifyEmail(request);
-  }
-  if (path === 'auth/forgot-password') {
-    return handleForgotPassword(request);
-  }
-  if (path === 'auth/reset-password') {
-    return handleResetPassword(request);
-  }
-  if (path === 'auth/change-password') {
-    return handleChangePassword(request);
-  }
-
-  // Listings routes
-  if (path === 'listings') {
-    return handleCreateListing(request);
-  }
-
-  // Messages routes
-  if (path === 'messages') {
-    return handleSendMessage(request);
-  }
-
-  // Transactions routes
-  if (path === 'transactions') {
-    return handleCreateTransaction(request);
-  }
-
-  // Admin routes
-  if (path === 'admin/verify-user') {
-    return handleVerifyUser(request);
-  }
-  if (path === 'admin/moderate-listing') {
-    return handleModerateListing(request);
-  }
-
-  // Messages routes
-  if (path === 'messages/mark-read') {
-    return handleMarkMessageAsRead(request);
-  }
-
-  // SIRET validation
-  if (path === 'validate-siret') {
-    try {
-      const { siret } = await request.json();
-      if (!siret) return errorResponse('SIRET requis');
-      const result = await validateSiret(siret);
-      return NextResponse.json(result);
-    } catch (error) {
-      return errorResponse('Erreur de validation', 500);
+    // Auth routes
+    if (path === 'auth/register') {
+      return await handleRegister(request);
     }
-  }
+    if (path === 'auth/login') {
+      return await handleLogin(request);
+    }
+    if (path === 'auth/verify-email') {
+      return await handleVerifyEmail(request);
+    }
+    if (path === 'auth/forgot-password') {
+      return await handleForgotPassword(request);
+    }
+    if (path === 'auth/reset-password') {
+      return await handleResetPassword(request);
+    }
+    if (path === 'auth/change-password') {
+      return await handleChangePassword(request);
+    }
 
-  // Stripe checkout
-  if (path === 'stripe/checkout') {
-    try {
-      const user = await requireAuth(request);
-      if (!user) return errorResponse('Non autorisé', 401);
+    // Listings routes
+    if (path === 'listings') {
+      return await handleCreateListing(request);
+    }
 
-      const { listingId } = await request.json();
-      if (!listingId) return errorResponse('Annonce requise');
+    // Messages routes
+    if (path === 'messages') {
+      return await handleSendMessage(request);
+    }
 
-      const db = await connectDB();
-      const listings = db.collection('listings');
-      const listing = await listings.findOne({ id: listingId });
+    // Transactions routes
+    if (path === 'transactions') {
+      return await handleCreateTransaction(request);
+    }
 
-      if (!listing) return errorResponse('Annonce non trouvée', 404);
-      if (listing.sellerId === user.id) return errorResponse('Vous ne pouvez pas acheter votre propre annonce');
-      if (listing.status === 'sold') return errorResponse('Cette annonce a déjà été vendue');
+    // Admin routes
+    if (path === 'admin/verify-user') {
+      return await handleVerifyUser(request);
+    }
+    if (path === 'admin/moderate-listing') {
+      return await handleModerateListing(request);
+    }
 
-      const origin = request.headers.get('origin') || 'http://localhost:3000';
-      const result = await createCheckoutSession({
-        listingId: listing.id,
-        listingTitle: listing.title,
-        price: listing.price,
-        buyerEmail: user.email,
-        sellerId: listing.sellerId,
-        successUrl: `${origin}/payment/success?session_id={CHECKOUT_SESSION_ID}&listing=${listingId}`,
-        cancelUrl: `${origin}/listing/${listingId}`,
-      });
+    // Messages routes
+    if (path === 'messages/mark-read') {
+      return await handleMarkMessageAsRead(request);
+    }
 
-      if (!result.success) {
-        return errorResponse(result.error || 'Erreur Stripe', 500);
+    // SIRET validation
+    if (path === 'validate-siret') {
+      try {
+        const { siret } = await request.json();
+        if (!siret) return errorResponse('SIRET requis');
+        const result = await validateSiret(siret);
+        return NextResponse.json(result);
+      } catch (error) {
+        return errorResponse('Erreur de validation', 500);
       }
-
-      return NextResponse.json({ url: result.url, sessionId: result.sessionId });
-    } catch (error) {
-      console.error('Stripe checkout error:', error);
-      return errorResponse('Erreur de paiement', 500);
     }
-  }
 
-  return errorResponse('Route non trouvée', 404);
+    // Stripe checkout
+    if (path === 'stripe/checkout') {
+      try {
+        const user = await requireAuth(request);
+        if (!user) return errorResponse('Non autorisé', 401);
+
+        const { listingId } = await request.json();
+        if (!listingId) return errorResponse('Annonce requise');
+
+        const db = await connectDB();
+        const listings = db.collection('listings');
+        const listing = await listings.findOne({ id: listingId });
+
+        if (!listing) return errorResponse('Annonce non trouvée', 404);
+        if (listing.sellerId === user.id) return errorResponse('Vous ne pouvez pas acheter votre propre annonce');
+        if (listing.status === 'sold') return errorResponse('Cette annonce a déjà été vendue');
+
+        const origin = request.headers.get('origin') || 'http://localhost:3000';
+        const result = await createCheckoutSession({
+          listingId: listing.id,
+          listingTitle: listing.title,
+          price: listing.price,
+          buyerEmail: user.email,
+          sellerId: listing.sellerId,
+          successUrl: `${origin}/payment/success?session_id={CHECKOUT_SESSION_ID}&listing=${listingId}`,
+          cancelUrl: `${origin}/listing/${listingId}`,
+        });
+
+        if (!result.success) {
+          return errorResponse(result.error || 'Erreur Stripe', 500);
+        }
+
+        return NextResponse.json({ url: result.url, sessionId: result.sessionId });
+      } catch (error) {
+        console.error('Stripe checkout error:', error);
+        return errorResponse('Erreur de paiement', 500);
+      }
+    }
+
+    return errorResponse('Route non trouvée', 404);
+  } catch (error) {
+    console.error('API POST Error:', error);
+    return errorResponse('Erreur serveur interne', 500);
+  }
 }
 
 export async function PUT(request, { params }) {
-  const path = params?.path?.join('/') || '';
+  try {
+    const path = params?.path?.join('/') || '';
 
-  // Listings routes
-  if (path.startsWith('listings/')) {
-    const id = path.split('/')[1];
-    return handleUpdateListing(request, id);
+    // Listings routes
+    if (path.startsWith('listings/')) {
+      const id = path.split('/')[1];
+      return await handleUpdateListing(request, id);
+    }
+
+    // Transactions routes
+    if (path.startsWith('transactions/') && path.endsWith('/status')) {
+      const id = path.split('/')[1];
+      return await handleUpdateTransactionStatus(request, id);
+    }
+
+    // Profile route
+    if (path === 'auth/profile') {
+      return await handleUpdateProfile(request);
+    }
+
+    return errorResponse('Route non trouvée', 404);
+  } catch (error) {
+    console.error('API PUT Error:', error);
+    return errorResponse('Erreur serveur interne', 500);
   }
-
-  // Transactions routes
-  if (path.startsWith('transactions/') && path.endsWith('/status')) {
-    const id = path.split('/')[1];
-    return handleUpdateTransactionStatus(request, id);
-  }
-
-  // Profile route
-  if (path === 'auth/profile') {
-    return handleUpdateProfile(request);
-  }
-
-  return errorResponse('Route non trouvée', 404);
 }
 
 export async function DELETE(request, { params }) {
-  const path = params?.path?.join('/') || '';
+  try {
+    const path = params?.path?.join('/') || '';
 
-  // Listings routes
-  if (path.startsWith('listings/')) {
-    const id = path.split('/')[1];
-    return handleDeleteListing(request, id);
+    // Listings routes
+    if (path.startsWith('listings/')) {
+      const id = path.split('/')[1];
+      return await handleDeleteListing(request, id);
+    }
+
+    return errorResponse('Route non trouvée', 404);
+  } catch (error) {
+    console.error('API DELETE Error:', error);
+    return errorResponse('Erreur serveur interne', 500);
   }
-
-  return errorResponse('Route non trouvée', 404);
 }

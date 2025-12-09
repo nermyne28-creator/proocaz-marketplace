@@ -153,7 +153,7 @@ export default function Home() {
         <div className="absolute inset-0 z-0">
           <Image
             src="/images/hero-bg.png"
-            alt="Entrepôt moderne ProOccaz"
+            alt="Entrepôt moderne ProOccaz - Équipements professionnels"
             fill
             className="object-cover"
             priority
